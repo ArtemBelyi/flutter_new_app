@@ -43,24 +43,91 @@ class MyAppState extends ChangeNotifier {
   }
 }
 
-class MyHomePage extends StatelessWidget {
+class MyHomePage extends StatefulWidget {
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  Map<int, StatelessWidget> widgets = {0: GeneratorPage()};
+  int selectedIndex = 0;
+
+  StatelessWidget getWidget(int index) {
+    StatelessWidget? selectedWidget = widgets[selectedIndex];
+
+    if (selectedWidget == null) {
+      return Placeholder();
+    }
+
+    return selectedWidget;
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Scaffold(
+          body: Row(
+            children: [
+              SafeArea(
+                child: NavigationRail(
+                  extended: constraints.maxWidth >= 600,
+                  destinations: [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.home),
+                      label: Text('Home'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.favorite),
+                      label: Text('Favorites'),
+                    ),
+                  ],
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: (value) {
+                    setState(() {
+                      selectedIndex = value;
+                    });
+        
+                  },
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  child: getWidget(selectedIndex)
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+    );
+  }
+}
+
+class GeneratorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var appState = context.watch<MyAppState>();
     var pair = appState.current;
 
-    IconData favoriteIcon = appState.getFavoriteIcon();
+    IconData icon;
+    if (appState.favorites.contains(pair)) {
+      icon = Icons.favorite;
+    } else {
+      icon = Icons.favorite_border;
+    }
 
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            BigCard(pair: pair),
-            SizedBox(height: 10,),
-            ButtonsContainer(appState: appState, favoriteIcon: favoriteIcon)
-          ],
-        ),
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          BigCard(pair: pair),
+          SizedBox(height: 10),
+          ButtonsContainer(appState: appState, favoriteIcon: icon)
+        ],
       ),
     );
   }
@@ -151,4 +218,5 @@ class ButtonsContainer extends StatelessWidget {
   }
 }
 
-//https://codelabs.developers.google.com/codelabs/flutter-codelab-first?hl=ru#6
+//https://codelabs.developers.google.com/codelabs/flutter-codelab-first?hl=ru#7
+//https://flutter.su/tutorial/2-StatelessWidget-StatefulWidget
